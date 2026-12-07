@@ -4,10 +4,8 @@ library(httr2)
 library(tidygeocoder)
 library(tidytext)
 #---------------------
-coord <- tibble(city = "manaus", state = "brazil") %>% 
-  geocode(city, method = "osm")
 
-df <- read_parquet("climate/varna.parquet")
+df <- read_parquet("climate/athens.parquet")
 
 df %>% 
   filter(prec_sum > 30) %>% 
@@ -25,6 +23,9 @@ df %>%
 #   scale_x_date(date_breaks = "1 year", date_labels = "%Y") +
 #   theme(axis.text.x = element_text(angle = 90, vjust = 0.5, hjust = 1)) +
 #   facet_wrap(vars(decade), scales = "free_x")
+
+coord <- tibble(city = "doha", country = "quatar") %>% 
+  geocode(city = city, country = country, method = "osm")
 
 df <- request("https://archive-api.open-meteo.com/v1/archive") %>% 
   req_url_query(
@@ -86,7 +87,7 @@ df %>%
 df %>% 
   drop_na() %>% 
   #filter(year %in% c(1945), location == "Ямбол") %>%
-  filter(month %in% c("11"), year == 2026) %>%
+  filter(month %in% c("12"), year == 2026) %>%
   pivot_longer(1:8) %>%
   mutate(col = case_when(name %in% c("temp_max", "temp_min", "temp_mean") & value > 35 ~ "hot",
                          name %in% c("temp_max", "temp_min", "temp_mean") & value < 0 ~ "cold",
@@ -265,7 +266,7 @@ df %>%
         legend.justification = c(1, 0)) +
   facet_wrap(vars(label_year))
 #-----------------------------
-month_n <- 11
+month_n <- 12
 
 t_year <- df %>% 
     filter(month %in% c(1:12)) %>% 

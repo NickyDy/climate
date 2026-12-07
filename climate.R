@@ -9,27 +9,48 @@ rain_new <- read_html("https://www.stringmeteo.com/synop/prec_month.php") %>%
   html_element("table") %>% 
   html_table() %>%
   filter(str_detect(X1, "^[:punct:]\\d{1,2}[:punct:]")) %>% 
-  select(2:17, 19:33) %>%
+  select(2:17, 19:34) %>%
   rename(station = X2) %>% 
-  rename_with(~ as.character(c(1:30)), starts_with("X")) %>%
+  rename_with(~ as.character(c(1:31)), starts_with("X")) %>%
   mutate(
     station = str_remove_all(station, "\\("), 
     station = str_remove_all(station, "\\)"),
     status = case_when(
       str_detect(station, "Варна-Акчелар") ~ "unofficial",
       str_detect(station, "Варна-Боровец") ~ "unofficial",
+      str_detect(station, "Ахтопол") ~ "official",
       str_detect(station, "Видин") ~ "official",
+      str_detect(station, "Търново") ~ "official",
+      str_detect(station, "Драгоман") ~ "official",
+      str_detect(station, "Елхово") ~ "official",
       str_detect(station, "Ловеч") ~ "official",
+      str_detect(station, "Кюстендил") ~ "official",
+      str_detect(station, "Лом") ~ "official",
       str_detect(station, "Разград") ~ "official",
       str_detect(station, "Варна") ~ "official",
+      str_detect(station, "Враца") ~ "official",
       str_detect(station, "Мургаш") ~ "official",
+      str_detect(station, "Монтана") ~ "official",
+      str_detect(station, "Ново") ~ "official",
+      str_detect(station, "Оряхово") ~ "official",
+      str_detect(station, "Плевен") ~ "official",
+      str_detect(station, "Пловдив") ~ "official",
+      str_detect(station, "Рожен") ~ "official",
+      str_detect(station, "Русе") ~ "official",
       str_detect(station, "София") ~ "official",
+      str_detect(station, "Свищов") ~ "official",
+      str_detect(station, "Силистра") ~ "official",
       str_detect(station, "Мусала") ~ "official",
       str_detect(station, "Пазарджик") ~ "official",
       str_detect(station, "Сливен") ~ "official",
       str_detect(station, "Бургас") ~ "official",
       str_detect(station, "Сандански") ~ "official",
       str_detect(station, "Кърджали") ~ "official",
+      str_detect(station, "Черни") ~ "official",
+      str_detect(station, "Чирпан") ~ "official",
+      str_detect(station, "Ботев") ~ "official",
+      str_detect(station, "Калиакра") ~ "official",
+      str_detect(station, "Шабла") ~ "official",
       str_detect(station, "Гложене") ~ "unofficial",
       str_detect(station, "Климентово") ~ "unofficial",
       str_detect(station, "Обзор") ~ "unofficial",
@@ -47,17 +68,35 @@ rain_new <- read_html("https://www.stringmeteo.com/synop/prec_month.php") %>%
       str_detect(station, "Илинденци") ~ "unofficial",
       str_detect(station, "Баня") ~ "unofficial",
       str_detect(station, "Конгур") ~ "unofficial"), .after = station,
-    year = 2026, month = 11,
+    year = 2026, month = 12,
     elev = case_when(
+      str_detect(station, "Ахтопол") ~ 1,
+      str_detect(station, "Търново") ~ 220,
+      str_detect(station, "Драгоман") ~ 703,
+      str_detect(station, "Елхово") ~ 106,
+      str_detect(station, "Кюстендил") ~ 560,
+      str_detect(station, "Враца") ~ 344,
+      str_detect(station, "Плевен") ~ 116,
+      str_detect(station, "Пловдив") ~ 172,
+      str_detect(station, "Рожен") ~ 1759,
       str_detect(station, "Конгур") ~ 1284,
       str_detect(station, "Варна-Акчелар") ~ 180,
       str_detect(station, "Варна-Боровец") ~ 193,
       str_detect(station, "Видин") ~ 31,
       str_detect(station, "Ловеч") ~ 220,
+      str_detect(station, "Лом") ~ 20,
+      str_detect(station, "Монтана") ~ 150,
+      str_detect(station, "Ново") ~ 358,
+      str_detect(station, "Оряхово") ~ 173,
+      str_detect(station, "Русе") ~ 45,
+      str_detect(station, "Свищов") ~ 88,
+      str_detect(station, "Силистра") ~ 6,
       str_detect(station, "Разград") ~ 345,
       str_detect(station, "Варна") ~ 41,
       str_detect(station, "Мургаш") ~ 1687,
       str_detect(station, "София") ~ 586,
+      str_detect(station, "Черни") ~ 2290,
+      str_detect(station, "Ботев") ~ 2376,
       str_detect(station, "Мусала") ~ 2925,
       str_detect(station, "Пазарджик") ~ 213,
       str_detect(station, "Сливен") ~ 257,
@@ -79,13 +118,16 @@ rain_new <- read_html("https://www.stringmeteo.com/synop/prec_month.php") %>%
       str_detect(station, "Рупите") ~ 147,
       str_detect(station, "Ключ") ~ 455,
       str_detect(station, "Баня") ~ 850,
+      str_detect(station, "Чирпан") ~ 168,
+      str_detect(station, "Шабла") ~ 47,
+      str_detect(station, "Калиакра") ~ 60,
       str_detect(station, "Илинденци") ~ 443)) %>%
   mutate(decade = case_when(
     year %in% c("2004", "2005", "2006", "2007", "2008", "2009") ~ "00s",
     year %in% c("2010", "2011", "2012", "2013", "2014", "2015", "2016", "2017", "2018", "2019") ~ "10s",
     year %in% c("2020", "2021", "2022", "2023", "2024", "2025", "2026") ~ "20s")) %>%
   relocate(decade, .after = status) %>% relocate(elev, .after = status) %>% 
-  pivot_longer(7:36, names_to = "day", values_to = "rain") %>%
+  pivot_longer(7:37, names_to = "day", values_to = "rain") %>%
   mutate(rain = str_remove(rain, "---")) %>% 
   mutate(across(c(2, 4:7), as.factor)) %>%
   mutate(rain = parse_number(rain))
@@ -94,9 +136,9 @@ temp_new <- read_html("https://www.stringmeteo.com/synop/temp_month.php") %>%
   html_element("table") %>% 
   html_table() %>%
   filter(str_detect(X1, "^[:punct:]\\d{1,2}[:punct:]")) %>% 
-  select(2:17, 19:33) %>%
+  select(2:17, 19:34) %>%
   rename(station = X2) %>% 
-  rename_with(~ as.character(c(1:30)), starts_with("X")) %>%
+  rename_with(~ as.character(c(1:31)), starts_with("X")) %>%
   mutate(
     station = str_remove_all(station, "\\("), 
     station = str_remove_all(station, "\\)"),
@@ -107,9 +149,16 @@ temp_new <- read_html("https://www.stringmeteo.com/synop/temp_month.php") %>%
       str_detect(station, "Видин") ~ "official",
       str_detect(station, "Враца") ~ "official",
       str_detect(station, "Ловеч") ~ "official",
+      str_detect(station, "Лом") ~ "official",
+      str_detect(station, "Монтана") ~ "official",
+      str_detect(station, "Ново Село") ~ "official",
+      str_detect(station, "Оряхово") ~ "official",
       str_detect(station, "Плевен") ~ "official",
       str_detect(station, "Търново") ~ "official",
       str_detect(station, "Разград") ~ "official",
+      str_detect(station, "Русе") ~ "official",
+      str_detect(station, "Свищов") ~ "official",
+      str_detect(station, "Силистра") ~ "official",
       str_detect(station, "Варна") ~ "official",
       str_detect(station, "Шабла") ~ "official",
       str_detect(station, "Калиакра") ~ "official",
@@ -146,7 +195,7 @@ temp_new <- read_html("https://www.stringmeteo.com/synop/temp_month.php") %>%
       str_detect(station, "Одрин") ~ "unofficial",
       str_detect(station, "Рилци") ~ "unofficial",
       str_detect(station, "Добри") ~ "unofficial"), .after = station,
-    year = 2026, month = 11,
+    year = 2026, month = 12,
     elev = case_when(
       str_detect(station, "Конгур") ~ 1284,
       str_detect(station, "Варна-Акчелар") ~ 180,
@@ -154,6 +203,13 @@ temp_new <- read_html("https://www.stringmeteo.com/synop/temp_month.php") %>%
       str_detect(station, "Видин") ~ 31,
       str_detect(station, "Враца") ~ 344,
       str_detect(station, "Ловеч") ~ 220,
+      str_detect(station, "Лом") ~ 20,
+      str_detect(station, "Монтана") ~ 150,
+      str_detect(station, "Ново Село") ~ 358,
+      str_detect(station, "Русе") ~ 45,
+      str_detect(station, "Свищов") ~ 88,
+      str_detect(station, "Силистра") ~ 6,
+      str_detect(station, "Оряхово") ~ 173,
       str_detect(station, "Плевен") ~ 116,
       str_detect(station, "Търново") ~ 220,
       str_detect(station, "Разград") ~ 345,
@@ -203,7 +259,7 @@ temp_new <- read_html("https://www.stringmeteo.com/synop/temp_month.php") %>%
     year %in% c("2010", "2011", "2012", "2013", "2014", "2015", "2016", "2017", "2018", "2019") ~ "10s",
     year %in% c("2020", "2021", "2022", "2023", "2024", "2025", "2026") ~ "20s")) %>%
   relocate(decade, .after = status) %>% relocate(elev, .after = status) %>% 
-  pivot_longer(7:36, names_to = "day", values_to = "temp") %>% 
+  pivot_longer(7:37, names_to = "day", values_to = "temp") %>% 
   mutate(temp = str_remove(temp, "---")) %>% 
   mutate(across(c(2, 4:7), as.factor)) %>%
   mutate(temp = parse_number(temp))
@@ -225,7 +281,7 @@ labels_rain <- c("1" = "Много дъждовно", "2" = "Дъждовно", 
                  "4" = "Сухо", "5" = "Много сухо")
 
 temp %>%
-  filter(month %in% c(11), elev < 1200, status == "official") %>%
+  filter(month %in% c(12), elev < 1200, status == "official") %>%
   summarise(m = round(mean(temp, na.rm = T), 1), .by = c(year)) %>%
   mutate(mm = mean(m, na.rm = T), iqr = IQR(m), col = case_when(
     m > mm + iqr * 1.2 ~ "1",
@@ -246,7 +302,7 @@ temp %>%
   theme(text = element_text(size = 16), legend.position = "top",
         legend.justification = c(1, 0))
 rain %>% 
-  filter(month %in% c(11), elev < 1200, status == "official") %>% 
+  filter(month %in% c(12), elev < 1200, status == "official") %>% 
   summarise(s = round(sum(rain, na.rm = T), 1), .by = c(station, year)) %>%
   summarise(s = mean(s, na.rm = T), .by = c(year)) %>% 
   mutate(ss = mean(s), iqr = IQR(s), col = case_when(
@@ -342,12 +398,12 @@ rain %>%
   facet_wrap(vars(label_year))
 #=============================
 month_mean_temp <- temp %>% 
-  filter(month %in% c(11), elev < 1200, status == "official") %>%
+  filter(month %in% c(12), elev < 1200, status == "official") %>%
   summarise(m = round(mean(temp, na.rm = T), 1), .by = c(year)) %>%
   summarise(month_m = mean(m, na.rm = T))
 
 temp %>% 
-  filter(month %in% c(11), elev < 1200, status == "official") %>%
+  filter(month %in% c(12), elev < 1200, status == "official") %>%
   summarise(mean_temp = mean(temp, na.rm = T), .by = c(year, month, day)) %>%
   group_by(year) %>% 
   mutate(temp_year = mean(mean_temp, na.rm = T), 
@@ -365,7 +421,7 @@ temp %>%
         plot.title = element_text(color = "red", face = "bold")) +
   scale_y_continuous(n.breaks = 4) +
   scale_fill_manual(values = c("0" = "#00FFFF", "1" = "blue", "2" = "green", "3" = "orange", "4" = "red"),
-                    labels = c("0" = "< -10 \u00B0C", "1" = "от 0 до -10 \u00B0C", "2" = "от 0 до 5 \u00B0C", 
+                    labels = c("0" = "< -10 \u00B0C", "1" = "от -10 до 0 \u00B0C", "2" = "от 0 до 5 \u00B0C", 
                                "3" = "от 5 до 25 \u00B0C", "4" = "> 25 \u00B0C"),
                     name = "Легенда: ") +
   labs(x = "Дата", y = "Средна денонощна температура (\u00B0C)",
@@ -374,13 +430,13 @@ temp %>%
   facet_wrap(vars(label_year), ncol = 3)
 
 month_mean_rain <- rain %>% 
-  filter(month %in% c(11), elev < 1200, status == "official") %>% 
+  filter(month %in% c(12), elev < 1200, status == "official") %>% 
   summarise(s = round(sum(rain, na.rm = T), 1), .by = c(station, year, month)) %>%
   summarise(s = mean(s, na.rm = T), .by = c(year)) %>%
   summarise(month_m = mean(s))
 
 rain %>% 
-  filter(month %in% c(11), elev < 1200, status == "official") %>%
+  filter(month %in% c(12), elev < 1200, status == "official") %>%
   summarise(sum_rain = round(sum(rain, na.rm = T), 1), .by = c(station, year, month, day)) %>%
   summarise(mean_year = mean(sum_rain, na.rm = T), .by = c(year, month, day)) %>% 
   group_by(year) %>% 
